@@ -20,7 +20,15 @@ only the sample, and to drive more of the plan editor through it.
 **Scope**
 
 - An exact rational-arithmetic reference checker for `orient2d`, `incircle`
-  and segment intersection.
+  and segment intersection that works on the raw, unsnapped f64 inputs, not on
+  the 0.1 mm grid points the kernel uses.
+- Tests of the snapping itself:
+  - every snapped point lies within 0.05 mm of its input;
+  - snapping never flips an orientation that the raw inputs decide by more
+    than the snap error;
+  - snapping never creates a crossing;
+  - snapping never merges walls that the raw geometry keeps further apart
+    than the join tolerance.
 - Mitred joints for walls of mixed thickness, and joints where three or more
   walls meet at one point.
 - Wall outlines as simple polygons. Room detection that is updated
@@ -36,7 +44,10 @@ only the sample, and to drive more of the plan editor through it.
 **Done when**
 
 - Zero wrong signs on 10 million random and near-degenerate orientation and
-  in-circle tests, compared with the rational checker.
+  in-circle tests on raw inputs, compared with the rational checker. Any case
+  that snapping decides differently from the raw inputs must be within the
+  snap error, and is counted and reported.
+- The snapping properties hold on every generated network.
 - On 10,000 generated wall networks:
   - every wall outline is a simple polygon;
   - outlines never overlap;
