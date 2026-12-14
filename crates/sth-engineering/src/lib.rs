@@ -4,6 +4,16 @@
 //! Results are preliminary sizing: they must be checked and signed by a
 //! qualified structural engineer.
 
+mod design;
+mod format;
+mod takeoff;
+
+pub use design::unit_weight;
+
+/// The note shown with every structural result.
+pub const PRELIMINARY_NOTE: &str = "Preliminary sizing to IS 456:2000. Must be checked and \
+signed by a qualified structural engineer.";
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct DesignInputs {
     pub fck: f64,
@@ -29,6 +39,20 @@ impl Default for DesignInputs {
             min_interior_mm: (230, 300),
             seismic_detailing: false,
             pitched_roof: true,
+        }
+    }
+}
+
+impl DesignInputs {
+    /// The sample plan built `storeys` high with a flat, accessible RCC roof:
+    /// M20 up to 3 storeys, M25 from 4. Columns get the 300 mm minimum width
+    /// of IS 13920 from 3 storeys.
+    pub fn for_storeys(storeys: u32) -> Self {
+        Self {
+            fck: if storeys >= 4 { 25.0 } else { 20.0 },
+            storeys: storeys.max(1),
+            pitched_roof: false,
+            ..Self::default()
         }
     }
 }
@@ -114,12 +138,28 @@ impl StructureResult {
     pub fn steel_total_kg(&self) -> f64 {
         self.steel_kg.iter().map(|(_, k)| k).sum()
     }
+
+    /// Total structural concrete (M20), m³, without the PCC.
+    pub fn concrete_total_m3(&self) -> f64 {
+        self.concrete_m3.iter().map(|(_, v)| v).sum()
+    }
+
+    /// Steel per m³ of concrete for one element, kg/m³.
+    pub fn steel_density(&self, element: &str) -> Option<f64> {
+        let v = self.concrete_m3.iter().find(|(n, _)| n == element)?.1;
+        let kg = self.steel_kg.iter().find(|(n, _)| n == element)?.1;
+        (v > 0.0).then(|| kg / v)
+    }
+
+    /// Net bar weight from the bar marks, kg (before laps and wastage).
+    pub fn bbs_net_kg(&self) -> f64 {
+        self.bbs.iter().map(|m| m.weight_kg).sum()
+    }
 }
 
 /// Design the sample house's frame (Maple Row House) for the given inputs.
 pub fn design_sample(inputs: &DesignInputs) -> StructureResult {
-    let _ = inputs;
-    todo!()
+    design::design(inputs)
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -163,9 +203,10 @@ pub enum GroupBy {
     Floor,
 }
 
+/// Cement, sand, aggregate, steel and bricks with their cost at `rates`,
+/// grouped by build phase (with weeks), by component or by floor.
 pub fn materials(s: &StructureResult, rates: &Rates, by: GroupBy) -> Vec<MaterialRow> {
-    let _ = (s, rates, by);
-    todo!()
+    takeoff::materials(s, rates, by)
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -186,19 +227,18 @@ pub struct CostEstimate {
     pub per_sqft: f64,
 }
 
+/// The 5D estimate: materials from the takeoff plus roof, openings, finishes,
+/// services and labour at sample rates, with 10 % contingency.
 pub fn cost_estimate(s: &StructureResult, rates: &Rates) -> CostEstimate {
-    let _ = (s, rates);
-    todo!()
+    takeoff::cost_estimate(s, rates)
 }
 
 /// Indian digit grouping: 2793998 -> "27,93,998".
 pub fn format_inr(v: f64) -> String {
-    let _ = v;
-    todo!()
+    format::inr(v)
 }
 
 /// 2793998 -> "₹27.94 lakh".
 pub fn format_lakh(v: f64) -> String {
-    let _ = v;
-    todo!()
+    format::lakh(v)
 }
