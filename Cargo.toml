@@ -1,0 +1,11 @@
+[workspace]
+resolver = "2"
+members = ["crates/sth-model", "crates/sth-kernel", "crates/sth-engineering", "crates/sth-app"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+authors = ["Jay Kishore Singh"]
+repository = "https://github.com/jaykksingh/sthapati"
+rust-version = "1.80"

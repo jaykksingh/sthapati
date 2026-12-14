@@ -1,0 +1,16 @@
+[package]
+name = "sth-app"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "sthapati"
+path = "src/main.rs"
+
+[dependencies]
+sth-model = { path = "../sth-model" }
+sth-kernel = { path = "../sth-kernel" }
+sth-engineering = { path = "../sth-engineering" }
