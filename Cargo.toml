@@ -8,4 +8,4 @@ edition = "2021"
 license = "MIT"
 authors = ["Jay Kishore Singh"]
 repository = "https://github.com/jaykksingh/sthapati"
-rust-version = "1.80"
+rust-version = "1.87"

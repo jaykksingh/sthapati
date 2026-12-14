@@ -5,6 +5,7 @@ edition.workspace = true
 license.workspace = true
 authors.workspace = true
 repository.workspace = true
+rust-version.workspace = true
 
 [[bin]]
 name = "sthapati"
@@ -14,3 +15,5 @@ path = "src/main.rs"
 sth-model = { path = "../sth-model" }
 sth-kernel = { path = "../sth-kernel" }
 sth-engineering = { path = "../sth-engineering" }
+eframe = { version = "0.38.0", default-features = false, features = ["glow", "default_fonts", "x11", "wayland"] }
+png = "0.18"
