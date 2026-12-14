@@ -4,8 +4,6 @@
 //! Coordinates are metres in the API. Internally every point is snapped to a
 //! 0.1 mm integer grid so that orientation and intersection tests are exact.
 
-use sth_model::Pt;
-
 mod plan;
 pub mod predicates;
 
@@ -22,9 +20,4 @@ pub enum Sign {
     Negative,
     Zero,
     Positive,
-}
-
-#[doc(hidden)]
-pub fn _pt(p: Pt) -> Pt {
-    p
 }
